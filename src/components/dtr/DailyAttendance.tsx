@@ -72,33 +72,38 @@ export default function DailyAttendance({
     const sched = daySchedules[emp.id]
     const late = computeLateMinutes(r.in, sched?.shift_start ?? null)
     const undertime = computeUndertimeMinutes(r.out, sched?.shift_end ?? null)
-    const { error } = await supabase.from('dtr_entries').upsert(
-      {
-        org_id: orgId,
-        employee_id: emp.id,
-        station_id: stationId, // attendance is logged at the TL's station, not the employee's home
-        work_date: date,
-        time_in: r.in || null,
-        time_out: r.out || null,
-        regular_hours: reg,
-        overtime_hours: ot,
-        night_shift_hours: nsd,
-        late_minutes: late,
-        undertime_minutes: undertime,
-        entered_by: userId,
-      },
-      { onConflict: 'employee_id,work_date' }
-    )
-    setSaving(null)
+    try {
+      const { error } = await supabase.from('dtr_entries').upsert(
+        {
+          org_id: orgId,
+          employee_id: emp.id,
+          station_id: stationId, // attendance is logged at the TL's station, not the employee's home
+          work_date: date,
+          time_in: r.in || null,
+          time_out: r.out || null,
+          regular_hours: reg,
+          overtime_hours: ot,
+          night_shift_hours: nsd,
+          late_minutes: late,
+          undertime_minutes: undertime,
+          entered_by: userId,
+        },
+        { onConflict: 'employee_id,work_date' }
+      )
 
-    if (error) {
-      setRowErrors(prev => ({ ...prev, [emp.id]: error.message }))
-      return
+      if (error) {
+        setRowErrors(prev => ({ ...prev, [emp.id]: error.message }))
+        return
+      }
+
+      setSavedAt(prev => ({ ...prev, [emp.id]: true }))
+      setTimeout(() => setSavedAt(prev => ({ ...prev, [emp.id]: false })), 1500)
+      router.refresh()
+    } catch (e) {
+      setRowErrors(prev => ({ ...prev, [emp.id]: e instanceof Error ? e.message : 'Save failed — check your connection and try again.' }))
+    } finally {
+      setSaving(null)
     }
-
-    setSavedAt(prev => ({ ...prev, [emp.id]: true }))
-    setTimeout(() => setSavedAt(prev => ({ ...prev, [emp.id]: false })), 1500)
-    router.refresh()
   }
 
   const dayName = new Date(date + 'T00:00:00').toLocaleDateString('en-PH', { weekday: 'long' })

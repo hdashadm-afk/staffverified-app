@@ -298,42 +298,46 @@ export default function DTRView({
       })
       .filter((r): r is NonNullable<typeof r> => r !== null)
 
-    if (rows.length > 0) {
-      const { error } = await supabase.from('dtr_entries').upsert(rows, { onConflict: 'employee_id,work_date' })
-      if (error) {
-        setSaving(null)
-        setSaveError(error.message)
+    try {
+      if (rows.length > 0) {
+        const { error } = await supabase.from('dtr_entries').upsert(rows, { onConflict: 'employee_id,work_date' })
+        if (error) {
+          setSaveError(error.message)
+          return
+        }
+      }
+
+      if (overrideLogRows.length > 0) {
+        await supabase.from('dtr_override_log').insert(overrideLogRows)
+      }
+
+      const { data: statusRow, error: statusError } = await supabase
+        .from('dtr_cutoff_status')
+        .upsert(
+          {
+            org_id: orgId,
+            employee_id: selectedEmployee,
+            cutoff_start: start,
+            status: finalize ? 'finalized' : 'draft',
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'employee_id,cutoff_start' }
+        )
+        .select()
+        .single()
+
+      if (statusError) {
+        setSaveError(statusError.message)
         return
       }
+      setCutoffStatus(statusRow as DTRCutoffStatus)
+      setSavedAt(true)
+      router.refresh()
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Save failed — check your connection and try again.')
+    } finally {
+      setSaving(null)
     }
-
-    if (overrideLogRows.length > 0) {
-      await supabase.from('dtr_override_log').insert(overrideLogRows)
-    }
-
-    const { data: statusRow, error: statusError } = await supabase
-      .from('dtr_cutoff_status')
-      .upsert(
-        {
-          org_id: orgId,
-          employee_id: selectedEmployee,
-          cutoff_start: start,
-          status: finalize ? 'finalized' : 'draft',
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'employee_id,cutoff_start' }
-      )
-      .select()
-      .single()
-
-    setSaving(null)
-    if (statusError) {
-      setSaveError(statusError.message)
-      return
-    }
-    setCutoffStatus(statusRow as DTRCutoffStatus)
-    setSavedAt(true)
-    router.refresh()
   }
 
   async function reopen() {
