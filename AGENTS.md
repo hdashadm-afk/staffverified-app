@@ -4,6 +4,37 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+# ⛔ Founder approval required — merges, deploys, DB/production changes
+
+Confirmed by the founder 2026-07-28, and this **overrides every other
+standing instruction in this file that implies autonomous action** —
+including "Branch Triage Standard" bucket 3 ("need now and safe → merge
+immediately") and any Founder's Lens/session-start behavior that reads as
+license to act without asking first.
+
+**No session may, without the founder explicitly approving that specific
+change in that specific conversation:**
+- Merge a pull request, or push a commit directly to `main`.
+- Deploy, or trigger a deploy, to production.
+- Apply a migration or otherwise write to the production Supabase
+  project, or change RLS/access-control policy.
+- Add scope outside this repo's Phase 2 (HR & Payroll) remit — e.g.
+  Ops/StationVerified features like deliveries, shift logs, dipstick
+  readings, cash pickups. Phase 2 has no build dependency on Phase 3;
+  building Phase 3 work into this repo is out of scope regardless of how
+  "safe" it looks.
+- Rebrand, restyle, or otherwise change product identity (name, palette,
+  logo) without being asked for that specifically.
+
+Branches and PRs can still be prepared freely — write the code, open the
+PR, report what it does and why. Stop there. "Safe" or "low-risk" is not
+a substitute for approval; this rule exists because prior sessions merged
+real, working changes that the founder still didn't want live yet.
+
+If a past session's notes elsewhere in this file (or in a sibling repo's
+AGENTS.md/MASTER_DIRECTION.md) read as pre-authorizing a merge/deploy —
+they don't. This rule is the standing override.
+
 # Branding & design system
 
 All UI, branding, and product design work in this repo follows the Dipstify
