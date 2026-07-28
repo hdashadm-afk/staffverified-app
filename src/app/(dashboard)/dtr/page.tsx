@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import DTRView from '@/components/dtr/DTRView'
 import DailyAttendance from '@/components/dtr/DailyAttendance'
+import DTRExportButton from '@/components/dtr/DTRExportButton'
 import { currentCutoff, payday } from '@/lib/cutoff'
 import { canAccess, landingFor } from '@/lib/access'
 import { effectiveRole } from '@/lib/view-as'
@@ -53,7 +54,7 @@ export default async function DTRPage() {
 
   const { data: org } = await supabase
     .from('organizations')
-    .select('ot_multiplier, nsd_rate, holiday_regular_multiplier, holiday_special_multiplier, ops_integration_enabled, ops_integration_enabled_by, ops_integration_enabled_at')
+    .select('name, ot_multiplier, nsd_rate, holiday_regular_multiplier, holiday_special_multiplier, ops_integration_enabled, ops_integration_enabled_by, ops_integration_enabled_at')
     .eq('id', profile!.org_id)
     .single()
 
@@ -73,19 +74,31 @@ export default async function DTRPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">
-          {isStationScoped ? 'Daily Attendance' : 'Daily Time Record'}
-        </h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {isStationScoped
-            ? `Mark who worked at ${tlStation?.name ?? 'your station'} today — attendants float, so add whoever showed up`
-            : 'Enter attendance for the current cutoff period'}
-        </p>
-        <p className="text-xs text-gray-400 mt-1">
-          Cutoff (Thu–Wed): <span className="font-medium text-gray-600">{cutoffStart} → {cutoffEnd}</span>
-          {' · '}Payday (Fri): <span className="font-medium text-gray-600">{cutoffPayday}</span>
-        </p>
+      <div className="mb-6 flex items-start justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-gray-900">
+            {isStationScoped ? 'Daily Attendance' : 'Daily Time Record'}
+          </h1>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {isStationScoped
+              ? `Mark who worked at ${tlStation?.name ?? 'your station'} today — attendants float, so add whoever showed up`
+              : 'Enter attendance for the current cutoff period'}
+          </p>
+          <p className="text-xs text-gray-400 mt-1">
+            Cutoff (Thu–Wed): <span className="font-medium text-gray-600">{cutoffStart} → {cutoffEnd}</span>
+            {' · '}Payday (Fri): <span className="font-medium text-gray-600">{cutoffPayday}</span>
+          </p>
+        </div>
+        {!isStationScoped && (
+          <DTRExportButton
+            employees={employees ?? []}
+            stations={stations ?? []}
+            entries={dtrEntries ?? []}
+            cutoffStart={cutoffStart}
+            cutoffEnd={cutoffEnd}
+            orgName={org?.name}
+          />
+        )}
       </div>
 
       {isStationScoped ? (
