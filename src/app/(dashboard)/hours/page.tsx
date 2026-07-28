@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 import { redirect } from 'next/navigation'
 import HoursBudgetDashboard from '@/components/hours/HoursBudgetDashboard'
 import { cutoffStart as weekStart, cutoffEnd as weekEnd } from '@/lib/cutoff'
@@ -12,11 +13,12 @@ export default async function HoursPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role')
+    .select('org_id, role, is_qa_tester')
     .eq('id', user!.id)
     .single()
 
-  if (!canAccess('/hours', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/hours', role)) redirect(landingFor(role))
 
   const { data: stations } = await supabase
     .from('stations')
@@ -47,7 +49,7 @@ export default async function HoursPage() {
         dtrEntries={dtrEntries ?? []}
         weekStart={ws}
         weekEnd={we}
-        isOwner={profile!.role === 'owner' || profile!.role === 'ceo'}
+        isOwner={role === 'owner' || role === 'ceo'}
         orgId={profile!.org_id}
       />
     </div>

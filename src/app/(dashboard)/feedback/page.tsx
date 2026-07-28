@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 import { redirect } from 'next/navigation'
 import FeedbackList from '@/components/feedback/FeedbackList'
 import { FeedbackReport } from '@/types/database'
@@ -12,11 +13,12 @@ export default async function FeedbackPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role')
+    .select('org_id, role, is_qa_tester')
     .eq('id', user.id)
     .single()
 
-  if (!canAccess('/feedback', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/feedback', role)) redirect(landingFor(role))
 
   const { data: reports } = await supabase
     .from('feedback_reports')

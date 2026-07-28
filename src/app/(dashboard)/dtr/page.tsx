@@ -5,6 +5,7 @@ import DTRView from '@/components/dtr/DTRView'
 import DailyAttendance from '@/components/dtr/DailyAttendance'
 import { currentCutoff, payday } from '@/lib/cutoff'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 
 export default async function DTRPage() {
   const supabase = await createClient()
@@ -13,11 +14,12 @@ export default async function DTRPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role, id, station_id')
+    .select('org_id, role, id, station_id, is_qa_tester')
     .eq('id', user!.id)
     .single()
 
-  if (!canAccess('/dtr', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/dtr', role)) redirect(landingFor(role))
 
   const { data: employees } = await supabase
     .from('employees')
@@ -66,7 +68,7 @@ export default async function DTRPage() {
   }
 
   // Station-scoped attendance marking (mark who worked, floating pool) — TL only.
-  const isStationScoped = profile!.role === 'tl'
+  const isStationScoped = role === 'tl'
   const tlStation = (stations ?? []).find(s => s.id === profile!.station_id)
 
   return (
@@ -103,7 +105,7 @@ export default async function DTRPage() {
           orgRates={org ?? undefined}
           orgId={profile!.org_id}
           userId={profile!.id}
-          role={profile!.role}
+          role={role}
           opsIntegrationEnabled={org?.ops_integration_enabled ?? false}
           opsIntegrationEnabledBy={opsIntegrationEnabledByName}
           opsIntegrationEnabledAt={org?.ops_integration_enabled_at ?? null}

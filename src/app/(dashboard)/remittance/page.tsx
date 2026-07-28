@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 import { redirect } from 'next/navigation'
 import RemittanceList from '@/components/remittance/RemittanceList'
 import NewRemittanceButton from '@/components/remittance/NewRemittanceButton'
@@ -12,11 +13,12 @@ export default async function RemittancePage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, id, role')
+    .select('org_id, id, role, is_qa_tester')
     .eq('id', user!.id)
     .single()
 
-  if (!canAccess('/remittance', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/remittance', role)) redirect(landingFor(role))
 
   const { data: records } = await supabase
     .from('remittance_reconciliations')

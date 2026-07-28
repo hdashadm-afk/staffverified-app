@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import FeedbackWidget from '@/components/FeedbackWidget'
+import { effectiveRole } from '@/lib/view-as'
 
 export default async function DashboardLayout({
   children,
@@ -19,9 +20,16 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
-      <Sidebar profile={profile} />
+      <Sidebar
+        profile={profile && { ...profile, role }}
+        isQaTester={!!profile?.is_qa_tester}
+        realRole={profile?.role ?? null}
+        viewingAs={role !== profile?.role ? role : null}
+      />
       <main className="flex-1 p-4 md:p-6 overflow-auto min-w-0">
         {children}
       </main>
