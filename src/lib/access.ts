@@ -1,12 +1,12 @@
 // Single source of truth for per-role module access.
 // Used by the Sidebar (nav visibility) and each page (server-side guard).
 
-// 'station_ops' = the GA (Gas Attendant), also called Cashier — general
-// accountability for the station sits here. roleLabel() below is what
-// actually shows in the UI.
-// 'ops_officer_delivery' = Delivery Supervisor — also referenced in RLS
-// ahead of the app code, same as station_ops was. Founder: delivery/
-// transfer reports are covered by TL and the Delivery Supervisor.
+// 'station_ops' (Cashier/GA) and 'ops_officer_delivery' (Delivery
+// Supervisor) are real role values already in production (live accounts
+// predate any StaffVerified code recognizing them). They have no
+// StaffVerified module of their own — deliveries/transfers/shift logs
+// are fuel-ops (OpsVerified)'s domain, not HR/Payroll's. See
+// landingFor() below: they land on /pending-access, not a dead route.
 export type Role = 'ceo' | 'cfo' | 'ops_officer' | 'owner' | 'assistant' | 'tl' | 'station_ops' | 'ops_officer_delivery'
 
 export function roleLabel(role: string | null | undefined): string {
@@ -30,14 +30,6 @@ export const MODULE_ACCESS: Record<string, Role[]> = {
   '/doe':           ['ceo', 'ops_officer', 'owner', 'assistant'],
   '/disciplinary':  ['ceo', 'ops_officer', 'owner', 'assistant'],
   '/feedback':      ['owner', 'ceo'],
-  // Matches deliveries/delivery_drops RLS: owner, station_ops, tl, ceo
-  // manage org-wide; ops_officer_delivery scoped to their own station.
-  '/deliveries':    ['ceo', 'ops_officer', 'owner', 'tl', 'station_ops', 'ops_officer_delivery'],
-  // Founder: Jeff and Arnold (both ops_officer_delivery) do deliveries,
-  // transfers, AND cash pickups alternately — same role covers all
-  // three (migration 026). Owners or Casey (accounting officer,
-  // 'assistant' role) can also step in when needed (migration 027).
-  '/cash-pickups':  ['ceo', 'ops_officer', 'owner', 'station_ops', 'ops_officer_delivery', 'assistant'],
 }
 
 export function canAccess(path: string, role: string | null | undefined): boolean {
@@ -49,8 +41,8 @@ export function canAccess(path: string, role: string | null | undefined): boolea
 // Where a role lands after login / when hitting a page they can't access.
 export function landingFor(role: string | null | undefined): string {
   if (role === 'tl') return '/dtr'
-  if (role === 'station_ops') return '/deliveries'
-  if (role === 'ops_officer_delivery') return '/deliveries'
+  if (role === 'station_ops') return '/pending-access'
+  if (role === 'ops_officer_delivery') return '/pending-access'
   if (role === 'cfo') return '/dashboard'
   return '/dashboard'
 }
