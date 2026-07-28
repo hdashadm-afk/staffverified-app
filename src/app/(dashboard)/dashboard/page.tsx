@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Clock, FileCheck, Banknote, RefreshCw, Users, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { cutoffStart as weekStart, cutoffEnd as weekEnd } from '@/lib/cutoff'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 
 const peso = (n: number) =>
   '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
@@ -16,11 +17,12 @@ export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role')
+    .select('org_id, role, is_qa_tester')
     .eq('id', user.id)
     .single()
   if (!profile) redirect('/login')
-  if (!canAccess('/dashboard', profile.role)) redirect(landingFor(profile.role))
+  const role = await effectiveRole(profile.role, profile.is_qa_tester)
+  if (!canAccess('/dashboard', role)) redirect(landingFor(role))
 
   const orgId = profile.org_id
   const ws = weekStart(new Date())

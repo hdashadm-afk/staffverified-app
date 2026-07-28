@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 import { redirect } from 'next/navigation'
 import PermitList from '@/components/permits/PermitList'
 import NewPermitButton from '@/components/permits/NewPermitButton'
@@ -13,11 +14,12 @@ export default async function PermitsPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role')
+    .select('org_id, role, is_qa_tester')
     .eq('id', user!.id)
     .single()
 
-  if (!canAccess('/permits', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/permits', role)) redirect(landingFor(role))
 
   const { data: permits } = await supabase
     .from('permits')

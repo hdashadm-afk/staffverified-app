@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { canAccess, landingFor } from '@/lib/access'
+import { effectiveRole } from '@/lib/view-as'
 import { redirect } from 'next/navigation'
 import DOEPumpPriceForm from '@/components/doe/DOEPumpPriceForm'
 
@@ -11,11 +12,12 @@ export default async function DOEPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('org_id, role')
+    .select('org_id, role, is_qa_tester')
     .eq('id', user!.id)
     .single()
 
-  if (!canAccess('/doe', profile?.role)) redirect(landingFor(profile?.role))
+  const role = await effectiveRole(profile?.role, profile?.is_qa_tester)
+  if (!canAccess('/doe', role)) redirect(landingFor(role))
 
   const { data: stations } = await supabase
     .from('stations')

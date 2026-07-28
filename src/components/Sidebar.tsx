@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { canAccess, roleLabel } from '@/lib/access'
+import { canAccess, roleLabel, Role } from '@/lib/access'
 import Logo from '@/components/Logo'
 import {
   Users,
@@ -40,17 +40,43 @@ const NAV_META = [
   { href: '/feedback',      label: 'Feedback',           icon: MessageSquare },
 ]
 
-export default function Sidebar({ profile }: { profile: any }) {
+// Every role a QA tester can "view as" — UI/routing overlay only, never
+// changes the account's real role or what Supabase RLS allows it to do.
+const ALL_ROLES: Role[] = ['ceo', 'cfo', 'ops_officer', 'owner', 'assistant', 'tl', 'station_ops', 'ops_officer_delivery']
+
+export default function Sidebar({
+  profile,
+  isQaTester = false,
+  realRole = null,
+  viewingAs = null,
+}: {
+  profile: any
+  isQaTester?: boolean
+  realRole?: string | null
+  viewingAs?: string | null
+}) {
   const role: string = profile?.role ?? ''
   const NAV = NAV_META.filter(item => canAccess(item.href, role))
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
 
   async function handleSignOut() {
     await supabase.auth.signOut()
     router.push('/login')
+  }
+
+  async function handleViewAsChange(next: string) {
+    setSwitching(true)
+    await fetch('/api/view-as', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: next === '__real__' ? null : next }),
+    })
+    setSwitching(false)
+    router.refresh()
   }
 
   const navContent = (
@@ -102,6 +128,24 @@ export default function Sidebar({ profile }: { profile: any }) {
           <div className="px-3 mb-2">
             <div className="text-xs font-medium text-gray-700 truncate">{profile.full_name}</div>
             <div className="text-xs text-gray-400 truncate">{roleLabel(profile.role)}</div>
+          </div>
+        )}
+        {isQaTester && (
+          <div className="px-3 mb-3">
+            <label className="block text-[10px] font-medium text-amber-700 uppercase tracking-wide mb-1">
+              QA — Viewing as
+            </label>
+            <select
+              value={viewingAs ?? '__real__'}
+              onChange={e => handleViewAsChange(e.target.value)}
+              disabled={switching}
+              className="w-full border border-amber-200 bg-amber-50 rounded-lg px-2 py-1.5 text-xs text-amber-900 focus:outline-none focus:ring-1 focus:ring-amber-400 disabled:opacity-50"
+            >
+              <option value="__real__">My real role ({roleLabel(realRole)})</option>
+              {ALL_ROLES.map(r => (
+                <option key={r} value={r}>{roleLabel(r)}</option>
+              ))}
+            </select>
           </div>
         )}
         <button
