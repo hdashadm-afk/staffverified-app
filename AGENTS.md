@@ -76,6 +76,12 @@ only so the "umbrella brand is Dipstify, confirmed in
 `docs/KATIWALA_PRODUCT_FAMILY.md`" context isn't lost. `docs/design-
 system.md` itself was rewritten the same day (PR #28) — no longer a gap.
 
+**Read `katiwala-owner-os-`'s `docs/FOUNDER_PROFILE.md` at the start of
+every session (2026-07-31 addition).** Single reference for who the
+founder is (solo, no dev team, mobile-heavy, terse phrasing) and
+consolidates every standing preference below plus working-style lessons
+from direct feedback not captured anywhere else.
+
 # Session-start operating preference — "Founder's Lens"
 
 Confirmed by the founder 2026-07-21 (same rule now in `katiwala-owner-os-`'s
