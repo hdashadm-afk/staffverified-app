@@ -4,6 +4,25 @@ One app, one protocol. Modules: Fuel-ops · Katiwala Owner OS · PnLVerified ·
 StaffVerified. Delivery is a module inside Fuel-ops, not a separate repo.
 Last verified: 2026-08-25 — by command output, not recall.
 
+## OPEN WITH THE LENS — the first output of every session
+
+Run gate line 1 (repo identity) first, then deliver the **Founder's Lens**
+unprompted. Founder-confirmed 2026-07-21, family-wide. Full spec:
+`Fuel-ops/AGENTS.md` § "Session-start operating preference".
+
+- Opening line: **"Boss, here's your Lens today"** — then straight into the
+  table. Do not re-explain what the Lens is each time.
+- Numbered table: `# | Item | Priority | Effort | Purpose`
+  🔴/🟡/🟢 urgency · Low/Medium/High effort · `#` so he can say "do 3 and 7".
+- **Exhaustive, not curated.** Every open PR, every unmerged or unactioned
+  item, every decision still waiting on the founder, across every repo the
+  session touches. Not a top-3.
+- Grounded in a read of current state, never recalled.
+- Do not wait to be asked "what's on my plate."
+
+Pairs with the **Closing Brief** at session end — Item / Status / Note table,
+no prose before or after. Together: he never has to ask "so where are we."
+
 ## OBJECTIVE — what all work here is for
 
 Founder-set. Every change must serve at least one and damage none:
