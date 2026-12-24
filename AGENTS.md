@@ -88,4 +88,4 @@ The rest of this file moved word for word into `.claude/rules/`. No file has a `
 
 1. `.claude/rules/founder-communication.md` — Founder's Lens · Standard Instruction Form · Closing brief · Always itemize
 2. `.claude/rules/workflow.md` — Branch Triage Standard
-3. `.claude/rules/session-status.md` — Session status line: Working / Waiting / Done, first line of every reply
+3. `.claude/rules/session-status.md` — Session status line: Working / Blocked / Waiting / Done, line 1 of every reply

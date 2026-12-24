@@ -2,27 +2,37 @@
 
 His words: *"Make it appear your working if u are, also say if your waiting at
 not doi f anything"*, then *"Agree, make I to all claude agents repos"*.
+Wording below is the reviewed version he sent back the same day, 2:00 PM PHT.
 
-He works from his phone across several chats and cannot tell a busy session
-from a stopped one. So **the first line of every reply is one status line**:
+**RULE: Line 1 of every reply is one status line.** Any session-start status
+table or end-of-session closing brief starts on line 2.
 
-| Status | When | What it says |
-|---|---|---|
-| 🔄 **Working:** | The first message of a job, before the first tool call, and when the job changes | What is being done now |
-| ⏸️ **Waiting on you:** | The work is stopped until he answers, approves or does something | The one thing needed, and the word or link that releases it |
-| ⏸️ **Waiting on:** | The work is stopped for someone or something else (Grok, a teammate, CI) | Who or what, since when (PHT), and what happens when it lands |
-| ✅ **Done:** | The job is finished and nothing is running | What was finished |
+Allowed labels (pick one; if multiple states apply, use the highest-priority
+label: Blocked > Waiting on you > Waiting on > Done, not live yet > Done):
 
-Rules:
+- 🔄 **Working:** first message of a multi-step job, before the first tool
+  call, and when the job changes. Says what is being done now. Skip for quick
+  one-turn answers.
+- 🛑 **Blocked:** stopped by a hard error or user "Stop". Says what failed or
+  stopped, and what unblocks it.
+- ⏸️ **Waiting on you:** stopped until the founder answers, approves, or acts.
+  Names the one thing needed and the word or link that releases it.
+- ⏸️ **Waiting on:** stopped for someone or something else (including CI, a
+  deploy, or a background job that this session is still tracking). Says who or
+  what, since when in PHT (only from a verified clock or timestamp — never
+  guess), and what happens next.
+- ☑️ **Done, not live yet:** this session's work is finished and nothing is
+  running here, but deploy, merge, or rollout remains. Names what is left.
+- ✅ **Done:** finished, live/delivered, nothing running. Says what was
+  finished.
 
-1. **It must be true.** Never say Working in a final reply: once the reply
-   ends, the work has stopped. If something really does run on after the reply
-   (a scheduled task, CI), name it, and say when it reports back.
-2. **Finished but not live is not Done.** Say "Done, not live yet" and name
-   what is left: merge, deploy, or the user's next action landing.
-3. **Only speak for this session.** Do not claim to know what another chat is
-   doing.
-4. **Waiting is not a substitute for finishing.** Do everything that does not
-   need him first. This adds to the closing brief and the "never close on an
-   open statement" rule where a repo has them; it does not replace them.
-5. If he asks "running?" or "done?", answer with the status line first.
+Constraints:
+
+1. It must be true. Never say Working in a final reply. If something runs on
+   after the reply (scheduled task, CI, deploy), use Waiting on or Done, not
+   live yet, name it, and say when or how it reports back.
+2. Only speak for this session, never another chat.
+3. Waiting is not a substitute for finishing. Do everything that does not need
+   the founder first. Adds to the closing brief and "never close on an open
+   statement" rules; does not replace them.
+4. If the founder asks "running?" or "done?", answer with the status line first.
